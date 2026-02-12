@@ -24,11 +24,12 @@ export default function App() {
   const getSaved = (k, v) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : v; } catch { return v; } };
 
   const [cash, setCash] = useState(() => getSaved('aura_cash', 10000));
-  const [holdings, setHoldings] = useState(() => getSaved('aura_holdings', { BTC: 0, SOL: 0, ETH: 0, BNB: 0, ADA: 0, DOGE: 0, HULKY: 0 }));
-  const [invested, setInvested] = useState(() => getSaved('aura_invested', { BTC: 0, SOL: 0, ETH: 0, BNB: 0, ADA: 0, DOGE: 0, HULKY: 0 }));
-  const [prices, setPrices] = useState({ BTC: 0, SOL: 0, ETH: 0, BNB: 0, ADA: 0, DOGE: 0, HULKY: 0.000185 });
-  const [history, setHistory] = useState({ BTC: [], SOL: [], ETH: [], BNB: [], ADA: [], DOGE: [], HULKY: [] });
-  const [tradeInputs, setTradeInputs] = useState({ BTC: 1000, SOL: 1000, ETH: 1000, BNB: 1000, ADA: 1000, DOGE: 1000, HULKY: 1000 });
+  // Updated HULKY to KRIZ in keys
+  const [holdings, setHoldings] = useState(() => getSaved('aura_holdings', { BTC: 0, SOL: 0, ETH: 0, BNB: 0, ADA: 0, DOGE: 0, KRIZ: 0 }));
+  const [invested, setInvested] = useState(() => getSaved('aura_invested', { BTC: 0, SOL: 0, ETH: 0, BNB: 0, ADA: 0, DOGE: 0, KRIZ: 0 }));
+  const [prices, setPrices] = useState({ BTC: 0, SOL: 0, ETH: 0, BNB: 0, ADA: 0, DOGE: 0, KRIZ: 0.000185 });
+  const [history, setHistory] = useState({ BTC: [], SOL: [], ETH: [], BNB: [], ADA: [], DOGE: [], KRIZ: [] });
+  const [tradeInputs, setTradeInputs] = useState({ BTC: 1000, SOL: 1000, ETH: 1000, BNB: 1000, ADA: 1000, DOGE: 1000, KRIZ: 1000 });
   const [activeChart, setActiveChart] = useState(null);
 
   useEffect(() => {
@@ -52,12 +53,13 @@ export default function App() {
         }
       });
 
+      // Simulation logic for KRIZ
       const start = new Date("2026-02-10T00:00:00");
       const progress = Math.min(1, Math.max(0, (new Date() - start) / (30 * 24 * 60 * 60 * 1000)));
       const base = 0.0001 + (0.10 - 0.0001) * Math.pow(progress, 2);
       const jitter = (Math.random() - 0.5) * 0.000015; 
-      newP.HULKY = Math.max(0.0001, base + jitter);
-      newH.HULKY = [...(newH.HULKY || []), newP.HULKY].slice(-40);
+      newP.KRIZ = Math.max(0.0001, base + jitter);
+      newH.KRIZ = [...(newH.KRIZ || []), newP.KRIZ].slice(-40);
 
       setPrices(newP);
       setHistory(newH);
@@ -91,11 +93,10 @@ export default function App() {
   };
 
   const getChartUrl = (symbol) => {
-    if (symbol === 'HULKY') {
-      // Direct DexScreener Embed for HULKY
+    if (symbol === 'KRIZ') {
+      // Direct DexScreener Embed for KRIZ (using same contract link for now)
       return "https://dexscreener.com/solana/7u9p5t4u5u5u5u5u5u5u5u5u5u5u5u5u5u5u5u5u?embed=1&theme=dark&trades=0&info=0";
     }
-    // TradingView for Major Coins
     return `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_76d4d&symbol=${symbol}USDT&interval=D&hidesidetoolbar=1&symboledit=1&saveimage=1&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC`;
   };
 
@@ -133,15 +134,15 @@ export default function App() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px', width: '100%' }}>
         {Object.keys(prices).map(t => {
-          const isH = t === 'HULKY';
+          const isKriz = t === 'KRIZ';
           const prof = (holdings[t] * prices[t]) - (invested[t] || 0);
           const isChartOpen = activeChart === t;
 
           return (
-            <div key={t} style={{ background: isH ? 'linear-gradient(135deg, #161b22 0%, #064e3b 100%)' : '#161b22', borderRadius: '16px', border: isH ? '2px solid #22c55e' : '1px solid #30363d', padding: '20px', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+            <div key={t} style={{ background: isKriz ? 'linear-gradient(135deg, #161b22 0%, #064e3b 100%)' : '#161b22', borderRadius: '16px', border: isKriz ? '2px solid #22c55e' : '1px solid #30363d', padding: '20px', display: 'flex', flexDirection: 'column', position: 'relative' }}>
               
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 'bold', color: isH ? '#22c55e' : '#f8fafc' }}>{t} / USDT</span>
+                <span style={{ fontWeight: 'bold', color: isKriz ? '#22c55e' : '#f8fafc' }}>{t} / USDT</span>
                 <button onClick={() => setActiveChart(isChartOpen ? null : t)} style={{ background: 'transparent', border: 'none', color: '#8b949e', cursor: 'pointer' }}>
                   {isChartOpen ? <X size={20} /> : <BarChart3 size={20} />}
                 </button>
@@ -156,14 +157,14 @@ export default function App() {
                   <div style={{ fontSize: '2.1rem', fontWeight: '900', margin: '10px 0', fontFamily: 'monospace' }}>
                     ${prices[t] < 1 ? prices[t].toFixed(8) : prices[t].toLocaleString(undefined, {minimumFractionDigits: 2})}
                   </div>
-                  <MiniChart data={history[t]} color={isH ? '#22c55e' : '#6366f1'} />
+                  <MiniChart data={history[t]} color={isKriz ? '#22c55e' : '#6366f1'} />
                 </>
               )}
 
               <div style={{ marginTop: '15px' }}>
                 <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
                   <input type="number" value={tradeInputs[t]} onChange={(e) => setTradeInputs({...tradeInputs, [t]: e.target.value})} style={{ flex: 1, background: '#0d1117', border: '1px solid #30363d', color: 'white', padding: '10px', borderRadius: '8px' }} />
-                  <button onClick={() => handleBuy(t)} style={{ background: isH ? '#22c55e' : '#6366f1', color: 'white', border: 'none', padding: '0 15px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>BUY</button>
+                  <button onClick={() => handleBuy(t)} style={{ background: isKriz ? '#22c55e' : '#6366f1', color: 'white', border: 'none', padding: '0 15px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>BUY</button>
                   <button onClick={() => handleSell(t)} style={{ background: (holdings[t] > 0) ? '#f85149' : '#30363d', color: 'white', border: 'none', padding: '0 15px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>SELL</button>
                 </div>
                 {holdings[t] > 0 && <div style={{ fontSize: '0.65rem', color: '#8b949e' }}>Balance: {holdings[t].toFixed(2)} {t}</div>}
